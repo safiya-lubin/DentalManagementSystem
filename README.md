@@ -41,31 +41,9 @@ DentalManagementSystem/
 └── Procfile
 ```
 
----
-
-## 🚀 Installation
-
-```bash
-git clone https://github.com/YourUsername/DentalManagementSystem.git
-
-cd DentalManagementSystem
-
-pip install -r requirements.txt
-
-python app.py
-```
-
----
 
 ## 📸 Screenshots
 
-(Add screenshots here)
-
----
-
-## 🎥 Demo Video
-
-(Add Google Drive or YouTube link)
 
 ---
 
