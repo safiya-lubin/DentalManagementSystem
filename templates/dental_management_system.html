@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Dental Management System</title>
+  <style>
+    /* -- Basic page style -- */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* -- Top bar -- */
+    .navbar {
+      background-color: #1565C0;
+      color: white;
+      padding: 15px 30px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    /* -- Center box -- */
+    .container {
+      max-width: 600px;
+      margin: 50px auto;
+      background-color: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #1565C0;
+      margin-bottom: 20px;
+    }
+
+    /* -- Form inputs -- */
+    input[type="text"],
+    input[type="password"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0 16px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+
+    /* -- Buttons -- */
+    button {
+      background-color: #1565C0;
+      color: white;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-right: 10px;
+      margin-top: 5px;
+    }
+
+    button:hover {
+      background-color: #0d47a1;
+    }
+
+    .btn-danger {
+      background-color: #c62828;
+    }
+
+    .btn-danger:hover {
+      background-color: #b71c1c;
+    }
+
+    /* -- Message box -- */
+    .message {
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 4px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .success { background-color: #e8f5e9; color: #2e7d32; }
+    .error   { background-color: #ffebee; color: #c62828; }
+
+    /* -- Table -- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 13px;
+    }
+
+    th {
+      background-color: #1565C0;
+      color: white;
+      padding: 10px;
+      text-align: left;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    tr:hover { background-color: #f5f5f5; }
+
+    /* -- Menu buttons -- */
+    .menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .menu button {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    /* -- Hidden sections -- */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    label {
+      font-size: 13px;
+      color: #444;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="navbar">🦷 Dental Management System</div>
+
+  <!-- ===================== LOGIN PAGE ===================== -->
+  <div class="container" id="loginPage">
+    <h2>Login</h2>
+
+    <label>Username</label>
+    <input type="text" id="loginUser" placeholder="Enter username">
+
+    <label>Password</label>
+    <input type="password" id="loginPass" placeholder="Enter password">
+
+    <button onclick="doLogin()">Login</button>
+
+    <div class="message" id="loginMsg"></div>
+  </div>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <div class="container" id="dashboard" style="display:none;">
+
+    <h2>Welcome 👋</h2>
+
+    <!-- Menu -->
+    <div class="menu">
+      <button onclick="showSection('addPatient')">Add Patient</button>
+      <button onclick="showSection('viewPatients')">View Patients</button>
+      <button onclick="showSection('addSalary')">Add Employee</button>
+      <button onclick="showSection('deletePatient')">Delete Patient</button>
+      <button class="btn-danger" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- ADD PATIENT -->
+    <div class="section" id="addPatient">
+      <h2>Add Patient Record</h2>
+
+      <label>Patient Name</label>
+      <input type="text" id="p_name" placeholder="Enter name">
+
+      <label>Age</label>
+      <input type="number" id="p_age" placeholder="Enter age">
+
+      <label>Doctor Consulted</label>
+      <input type="text" id="p_doc" placeholder="Enter doctor name">
+
+      <label>Address</label>
+      <input type="text" id="p_add" placeholder="Enter address">
+
+      <label>Phone Number</label>
+      <input type="number" id="p_phone" placeholder="Enter phone number">
+
+      <button onclick="addPatient()">Add Patient</button>
+      <div class="message" id="addPatientMsg"></div>
+    </div>
+
+    <!-- VIEW PATIENTS -->
+    <div class="section" id="viewPatients">
+      <h2>Patient Records</h2>
+      <button onclick="loadPatients()">🔄 Load Records</button>
+      <div id="patientTable"></div>
+    </div>
+
+    <!-- ADD SALARY / EMPLOYEE -->
+    <div class="section" id="addSalary">
+      <h2>Add Employee Record</h2>
+
+      <label>Employee Name</label>
+      <input type="text" id="e_name" placeholder="Enter name">
+
+      <label>Profession</label>
+      <input type="text" id="e_prof" placeholder="Enter profession">
+
+      <label>Salary Amount</label>
+      <input type="number" id="e_sal" placeholder="Enter salary">
+
+      <label>Address</label>
+      <input type="text" id="e_add" placeholder="Enter address">
+
+      <label>Phone Number</label>
+      <input type="number" id="e_phone" placeholder="Enter phone number">
+
+      <button onclick="addEmployee()">Add Employee</button>
+      <div class="message" id="addEmpMsg"></div>
+    </div>
+
+    <!-- DELETE PATIENT -->
+    <div class="section" id="deletePatient">
+      <h2>Delete Patient Record</h2>
+
+      <label>Patient Name</label>
+      <input type="text" id="del_name" placeholder="Enter patient name to delete">
+
+      <button class="btn-danger" onclick="deletePatient()">Delete</button>
+      <div class="message" id="deleteMsg"></div>
+    </div>
+
+  </div><!-- end dashboard -->
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+
+    // Show/hide dashboard sections
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Show message helper
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'message ' + type;
+      el.style.display = 'block';
+    }
+
+    // LOGIN
+    function doLogin() {
+      const username = document.getElementById('loginUser').value;
+      const password = document.getElementById('loginPass').value;
+
+      fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById('loginPage').style.display = 'none';
+          document.getElementById('dashboard').style.display = 'block';
+        } else {
+          showMsg('loginMsg', '❌ Invalid username or password.', 'error');
+        }
+      });
+    }
+
+    // LOGOUT
+    function logout() {
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('loginPage').style.display = 'block';
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+    }
+
+    // ADD PATIENT
+    function addPatient() {
+      const data = {
+        name:  document.getElementById('p_name').value,
+        age:   document.getElementById('p_age').value,
+        doc:   document.getElementById('p_doc').value,
+        add:   document.getElementById('p_add').value,
+        phone: document.getElementById('p_phone').value
+      };
+
+      fetch('/add_patient', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) showMsg('addPatientMsg', '✅ Patient added successfully!', 'success');
+        else              showMsg('addPatientMsg', '❌ Failed to add patient.', 'error');
+      });
+    }
+
+    // VIEW PATIENTS
+    function loadPatients() {
+      fetch('/get_patients')
+      .then(res => res.json())
+      .then(data => {
+        if (data.length === 0) {
+          document.getElementById('patientTable').innerHTML = '<p>No records found.</p>';
+          return;
+        }
+        let html = '<table><tr><th>Name</th><th>Age</th><th>Doctor</th><th>Address</th><th>Phone</th></tr>';
+        data.forEach(row => {
+          html += `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td></tr>`;
+        });
+        html += '</table>';
+        document.getElementById('patientTable').innerHTML = html;
+      });
+    }
+
+    // ADD EMPLOYEE
+    function addEmployee() {
+      const data = {
+        name:  document.getElementById('e_name').value,
+        prof:  document.getElementById('e_prof').value,
+        sal:   document.getElementById('e_sal').value,
+        add:   document.getElementById('e_add').value,
+        phone: document.getElementById('e_phone').value
+      };
+
+      fetch('/add_employee', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) showMsg('addEmpMsg', '✅ Employee added successfully!', 'success');
+        else              showMsg('addEmpMsg', '❌ Failed to add employee.', 'error');
+      });
+    }
+
+    // DELETE PATIENT
+    function deletePatient() {
+      const name = document.getElementById('del_name').value;
+
+      fetch('/delete_patient', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) showMsg('deleteMsg', '✅ Record deleted successfully!', 'success');
+        else              showMsg('deleteMsg', '❌ Patient not found.', 'error');
+      });
+    }
+
+  </script>
+
+</body>
+</html>
