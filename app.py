@@ -1,20 +1,17 @@
 from flask import Flask, render_template, request, jsonify
-import mysql.connector as sql
+from dotenv import load_dotenv
 
-app = Flask(__name__)
-
+load_dotenv()
 import os
 
-def get_cursor():
+print("Current directory:", os.getcwd())
+print("ENV exists:", os.path.exists(".env"))
 
-    conn = sql.connect(
-        host=os.getenv("DB_HOST"),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME")
-    )
+from database.db import get_cursor
+from services.auth_services import login_user
+from services.patient_services import add_patient
 
-    return conn, conn.cursor()
+app = Flask(__name__)
 
 @app.route('/')
 def home():
@@ -22,65 +19,52 @@ def home():
 
 @app.route('/login', methods=['POST'])
 def login():
-    conn, cur = get_cursor()
     data = request.get_json()
-    username = data['username'].strip().upper()   # strip() removes spaces
-    password = data['password'].strip().upper()
-
-    cur.execute("SELECT * FROM accounts WHERE TRIM(User_Name)=%s AND TRIM(password)=%s", (username, password))
-    user = cur.fetchone()
-    conn.close()
-    if user:
-        return jsonify({"success": True})
-    else:
-        return jsonify({"success": False})
+    success = login_user(data)
+    return jsonify({"success":success})
 
 @app.route('/add_patient', methods=['POST'])
-def add_patient():
-    conn, cur = get_cursor()
+def add_patient_route():
     data = request.get_json()
-    cur.execute("INSERT INTO patient_record VALUES(%s,%s,%s,%s,%s)",
-        (data['name'].upper(), data['age'], data['doc'].upper(), data['add'].upper(), data['phone']))
-    conn.commit()
-    conn.close()
+    add_patient(data)
     return jsonify({"success": True})
 
-@app.route('/get_patients')
-def get_patients():
-    conn, cur = get_cursor()
-    cur.execute("SELECT * FROM patient_record")
-    rows = cur.fetchall()
-    conn.close()
-    return jsonify(rows)
+# @app.route('/get_patients')
+# def get_patients():
+#     conn, cur = get_cursor()
+#     cur.execute("SELECT * FROM patient_record")
+#     rows = cur.fetchall()
+#     conn.close()
+#     return jsonify(rows)
 
-@app.route('/add_employee', methods=['POST'])
-def add_employee():
-    conn, cur = get_cursor()
-    data = request.get_json()
-    cur.execute("INSERT INTO salary_record VALUES(%s,%s,%s,%s,%s)",
-        (data['name'].upper(), data['prof'].upper(), data['sal'], data['add'].upper(), data['phone']))
-    conn.commit()
-    conn.close()
-    return jsonify({"success": True})
+# @app.route('/add_employee', methods=['POST'])
+# def add_employee():
+#     conn, cur = get_cursor()
+#     data = request.get_json()
+#     cur.execute("INSERT INTO salary_record VALUES(%s,%s,%s,%s,%s)",
+#         (data['name'].upper(), data['prof'].upper(), data['sal'], data['add'].upper(), data['phone']))
+#     conn.commit()
+#     conn.close()
+#     return jsonify({"success": True})
 
-@app.route('/delete_patient', methods=['POST'])
-def delete_patient():
-    conn, cur = get_cursor()
-    data = request.get_json()
+# @app.route('/delete_patient', methods=['POST'])
+# def delete_patient():
+#     conn, cur = get_cursor()
+#     data = request.get_json()
 
-    cur.execute(
-        "DELETE FROM patient_record WHERE Patient_Name=%s",
-        (data['name'].upper(),)
-    )
+#     cur.execute(
+#         "DELETE FROM patient_record WHERE Patient_Name=%s",
+#         (data['name'].upper(),)
+#     )
 
-    conn.commit()
+#     conn.commit()
 
-    if cur.rowcount == 0:
-        conn.close()
-        return jsonify({"success": False, "message": "Patient not found"}), 404
+#     if cur.rowcount == 0:
+#         conn.close()
+#         return jsonify({"success": False, "message": "Patient not found"}), 404
 
-    conn.close()
-    return jsonify({"success": True, "message": "Patient deleted successfully"})
+#     conn.close()
+#     return jsonify({"success": True, "message": "Patient deleted successfully"})
 
 if __name__ == '__main__':
     app.run()
