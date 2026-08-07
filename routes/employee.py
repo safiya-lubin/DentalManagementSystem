@@ -1,0 +1,10 @@
+from flask import request, Blueprint, jsonify
+from services.employee_services import add_employee
+
+employee_bp = Blueprint("employee",__name__)
+
+@employee_bp.route('/add_employee', methods=['POST'])
+def add_employee_route():
+    data = request.get_json()
+    success = add_employee(data)
+    return jsonify({"success": success})
