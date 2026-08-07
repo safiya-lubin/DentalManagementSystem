@@ -4,24 +4,16 @@ from dotenv import load_dotenv
 load_dotenv()
 import os
 
-print("Current directory:", os.getcwd())
-print("ENV exists:", os.path.exists(".env"))
-
 from database.db import get_cursor
 from services.auth_services import login_user
 from services.patient_services import add_patient
-
+from routes.auth import auth_bp
 app = Flask(__name__)
+app.register_blueprint(auth_bp)
 
 @app.route('/')
 def home():
     return render_template('dental_management_system.html')
-
-@app.route('/login', methods=['POST'])
-def login():
-    data = request.get_json()
-    success = login_user(data)
-    return jsonify({"success":success})
 
 @app.route('/add_patient', methods=['POST'])
 def add_patient_route():
