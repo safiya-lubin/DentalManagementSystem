@@ -21,8 +21,10 @@ def add_patient(data):
 
 def doctor_exists(doctor_name):
     conn, cur = get_cursor()
-    cur.execute("SELECT * FROM EMPLOYEE_RECORD WHERE Employee_Name=%s",(doctor_name.upper()))
-    doctor = cur.fetone()
+    print("Doctor recieved:",doctor_name)
+    cur.execute("SELECT * FROM EMPLOYEE_RECORD WHERE Employee_Name=%s",(doctor_name.strip().upper(),))
+    doctor = cur.fetchone()
+    print("Doctor found:", doctor)
     conn.close()
     return doctor is not None
 

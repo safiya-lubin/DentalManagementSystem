@@ -30,8 +30,8 @@ def add_patient_route():
     add_patient(data)
 
     return jsonify({
-        "success": False,
-        "message": "Unable to add patient"
+        "success": True,
+        "message": "Patient added successfully"
     }), 400
 
 
