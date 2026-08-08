@@ -16,36 +16,69 @@ def add_patient_route():
         }), 400
     
     if not data.get("name"):
-        return jsonify({"success": False, "message": "Name is required"}), 400
+        return jsonify({
+            "success": False, 
+            "message": "Name is required"
+        }), 400
 
     if not data.get("age"):
-        return jsonify({"success": False, "message": "Age is required"}), 400
+        return jsonify({
+            "success": False, 
+            "message": "Age is required"
+        }), 400
 
     if not data.get("doc"):
-        return jsonify({"success": False, "message": "Doctor name is required"}), 400
+        return jsonify({
+            "success": False, 
+            "message": "Doctor name is required"
+        }), 400
 
     if not data.get("phone"):
-        return jsonify({"success": False, "message": "Phone number is required"}), 400
+        return jsonify({
+            "success": False, 
+            "message": "Phone number is required"
+        }), 400
 
-    add_patient(data)
-
+    result = add_patient(data)
+    if result:
+        return jsonify({
+            "success":True, 
+            "message":"Patient added successfully."
+        })
     return jsonify({
-        "success": True,
-        "message": "Patient added successfully"
-    }), 400
+        "success": False,
+        "message": "Unable to add patient"
+    }), 500
 
 
 @patient_bp.route('/get_patients', methods=['GET'])
 def get_patients_route():
     rows = get_patients()
-    return jsonify(rows)
+    if rows:
+        return jsonify(rows)
+    return jsonify({
+        "success":False, 
+        "message":"Unable to load patient data"
+    })
+
+    
 
 
 @patient_bp.route('/delete_patient', methods=['POST'])
 def delete_patient_route():
     data = request.get_json()
     deleted = delete_patient(data)
+    if deleted == -1:
+        return jsonify({
+            "success":False,
+            "message":"Unable to delete Patient"
+        }),500
     if deleted == 0:
-        return jsonify({"success": False, "message": "Patient not found"}), 404
-
-    return jsonify({"success": True, "message": "Patient deleted successfully"}), 200
+        return jsonify({
+            "success": False, 
+            "message": "Patient not found"
+        }), 404
+    return jsonify({
+        "success": True, 
+        "message": "Patient deleted successfully"
+    }), 200
