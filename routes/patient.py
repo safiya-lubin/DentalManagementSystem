@@ -1,10 +1,12 @@
 from flask import Blueprint, request, jsonify
 from services.patient_services import (add_patient, get_patients, delete_patient, doctor_exists)
+from utils.auth import login_required
 
 patient_bp = Blueprint("patient", __name__)
 
 
 @patient_bp.route("/add_patient", methods=["POST"])
+@login_required
 def add_patient_route():
     data = request.get_json()
     
@@ -52,6 +54,7 @@ def add_patient_route():
 
 
 @patient_bp.route('/get_patients', methods=['GET'])
+@login_required
 def get_patients_route():
     rows = get_patients()
     if rows:
@@ -61,10 +64,10 @@ def get_patients_route():
         "message":"Unable to load patient data"
     })
 
-    
 
 
 @patient_bp.route('/delete_patient', methods=['POST'])
+@login_required
 def delete_patient_route():
     data = request.get_json()
     deleted = delete_patient(data)
