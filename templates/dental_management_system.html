@@ -274,10 +274,21 @@
 
     // LOGOUT
     function logout() {
-      document.getElementById('dashboard').style.display = 'none';
-      document.getElementById('loginPage').style.display = 'block';
-      document.getElementById('loginUser').value = '';
-      document.getElementById('loginPass').value = '';
+      fetch('/logout', {
+        method: 'POST'
+        })
+      .then(res => res.json())
+      .then(data => {
+
+        if (data.success) {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'block';
+
+            document.getElementById('loginUser').value = '';
+            document.getElementById('loginPass').value = '';
+        }
+
+      });
     }
 
     // ADD PATIENT
@@ -313,9 +324,6 @@
         option.textContent = doctor;
         dropdown.appendChild(option);
       });
-    }
-    window.onload = function(){
-    loadDoctors();   
     }
 
     // VIEW PATIENTS
@@ -374,7 +382,33 @@
       });
     }
 
-  </script>
+    //page load
+    window.onload = function () {
+    loadDoctors();
+    checkSession();
+    };
+
+    //CHECK LOGIN SESSION
+    function checkSession() {
+      fetch('/check_session')
+        .then(response => response.json())
+          .then(data => {
+
+            if (data.logged_in) {
+                document.getElementById("loginPage").style.display = "none";
+                document.getElementById("dashboard").style.display = "block";
+            } else {
+                document.getElementById("loginPage").style.display = "block";
+                document.getElementById("dashboard").style.display = "none";
+            }
+
+          })
+        .catch(error => {
+            console.error("Session check failed:", error);
+        });
+    }
+
+</script>
 
 </body>
 </html>
