@@ -19,6 +19,7 @@ def add_employee(data):
         return True
     except Exception as e:
         logger.error(f"Error while adding Employee: {e}")
+        return False
 
 
 def get_doctors():

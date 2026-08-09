@@ -11,34 +11,35 @@ def add_patient_route():
     data = request.get_json()
     
     #validation
-    if not doctor_exists(data["doc"]):
-        return jsonify({
-            "success": False,
-            "message": "Doctor does not exist."
-        }), 400
-    
     if not data.get("name"):
         return jsonify({
-            "success": False, 
+            "success": False,
             "message": "Name is required"
         }), 400
 
     if not data.get("age"):
         return jsonify({
-            "success": False, 
+            "success": False,
             "message": "Age is required"
         }), 400
 
     if not data.get("doc"):
         return jsonify({
-            "success": False, 
+            "success": False,
             "message": "Doctor name is required"
         }), 400
 
     if not data.get("phone"):
         return jsonify({
-            "success": False, 
+            "success": False,
             "message": "Phone number is required"
+        }), 400
+
+    # Check doctor only AFTER confirming doc exists
+    if not doctor_exists(data["doc"]):
+        return jsonify({
+            "success": False,
+            "message": "Doctor does not exist."
         }), 400
 
     result = add_patient(data)
