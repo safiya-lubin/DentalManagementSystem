@@ -18,9 +18,8 @@ def login_user(data):
         if user:
             logger.info(f"Login successful: {username}")
             return True
-        else:
-            logger.warning(f"Login failed: {username}")
-            return False
+        logger.warning(f"Login failed: {username}")
+        return False
     except Exception as e:
         logger.error(f"Error during login:{e}")
         return False

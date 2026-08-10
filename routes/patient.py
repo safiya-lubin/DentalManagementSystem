@@ -1,5 +1,9 @@
 from flask import Blueprint, request, jsonify
-from services.patient_services import (add_patient, get_patients, delete_patient, doctor_exists)
+from services.patient_services import (
+    add_patient, 
+    get_patients, 
+    delete_patient, 
+    doctor_exists)
 from utils.auth import login_required
 
 patient_bp = Blueprint("patient", __name__)
@@ -28,14 +32,20 @@ def add_patient_route():
             "success": False,
             "message": "Doctor name is required"
         }), 400
-
+    
+    if not data.get("add"):
+            return jsonify({
+                "success": False,
+                "message": "Address is required"
+            }), 400
+    
     if not data.get("phone"):
         return jsonify({
             "success": False,
             "message": "Phone number is required"
         }), 400
 
-    # Check doctor only AFTER confirming doc exists
+    # Check whether the selected doctor exists
     if not doctor_exists(data["doc"]):
         return jsonify({
             "success": False,
