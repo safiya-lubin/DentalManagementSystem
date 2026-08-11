@@ -48,7 +48,9 @@ def add_employee_route():
 @login_required
 def get_doctors_route():
     doctors = get_doctors()
+
     doctor_list = []
     for doctor in doctors:
         doctor_list.append(doctor[0])
+
     return jsonify(doctor_list)

@@ -36,10 +36,15 @@ def test_doctor_name_is_uppercase(mock_get_cursor):
     mock_get_cursor.return_value = (mock_conn, mock_cur)
     result = doctor_exists("  harry  ")
     assert result is True
-    mock_cur.execute.assert_called_once_with(
-        "SELECT * FROM EMPLOYEE_RECORD WHERE Employee_Name=%s",
-        ("HARRY",)
-    )
+    mock_cur.execute.assert_called_once()
+
+    query, values = mock_cur.execute.call_args.args
+
+    assert "SELECT Employee_Name" in query
+    assert "FROM employee_record" in query
+    assert "TRIM(UPPER(Employee_Name))" in query
+
+    assert values == ("HARRY",)
 
 
 @patch("services.patient_services.get_cursor")

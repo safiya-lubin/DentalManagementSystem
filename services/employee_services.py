@@ -4,7 +4,12 @@ from logger import logger
 def add_employee(data):
     try:
         conn, cur = get_cursor()
-        cur.execute("INSERT INTO employee_record VALUES(%s,%s,%s,%s,%s)",
+        cur.execute(
+            """
+            INSERT INTO employee_record
+            (Employee_Name, Proffession, Salary_Amount, Address, Phone_Number)
+            VALUES(%s,%s,%s,%s,%s)
+            """,
             (
                 data['name'].upper(), 
                 data['prof'].upper(), 
@@ -25,13 +30,16 @@ def add_employee(data):
 def get_doctors():
     try:
         conn, cur = get_cursor()
+
         cur.execute("""
             SELECT Employee_Name
-            FROM EMPLOYEE_RECORD
+            FROM employee_record
         """)
+
         doctors = cur.fetchall()
         conn.close()
         return doctors
+
     except Exception as e:
-        logger.error(f"Error while fetching doctors:{e}")
+        logger.error(f"Error while fetching doctors: {e}")
         return []

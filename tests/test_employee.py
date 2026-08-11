@@ -32,15 +32,23 @@ def test_add_employee_sends_correct_data(mock_get_cursor):
     }
     result = add_employee(data)
     assert result is True
-    mock_cur.execute.assert_called_once_with(
-        "INSERT INTO employee_record VALUES(%s,%s,%s,%s,%s)",
-        (
-            "HARRY",
-            "BDS",
-            600000,
-            "WEILS",
-            "7354895660"
-        )
+    mock_cur.execute.assert_called_once()
+
+    query, values = mock_cur.execute.call_args.args
+
+    assert "INSERT INTO employee_record" in query
+    assert "Employee_Name" in query
+    assert "Proffession" in query
+    assert "Salary_Amount" in query
+    assert "Address" in query
+    assert "Phone_Number" in query
+
+    assert values == (
+        "HARRY",
+        "BDS",
+        600000,
+        "WEILS",
+        "7354895660"
     )
 
 
